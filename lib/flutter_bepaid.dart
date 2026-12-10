@@ -1,5 +1,16 @@
-/// A Calculator.
-class Calculator {
-  /// Returns [value] plus 1.
-  int addOne(int value) => value + 1;
-}
+/// beGateway (bePaid) payment SDK for Flutter.
+///
+/// Pure Dart port of the core of begateway-android-sdk:
+/// checkout API client, RSA card data encryption and payment flow.
+library;
+
+export 'src/api/api_client.dart'
+    show BeGatewayApiClient, BeGatewayApiException, BeGatewayApiErrorResponse;
+export 'src/crypto/rsa.dart' show CardDataEncryptor;
+export 'src/models/additional_fields.dart' show AdditionalFields;
+export 'src/models/checkout.dart';
+export 'src/models/enums.dart';
+export 'src/models/google_pay.dart' show GooglePayRequest;
+export 'src/models/responses.dart';
+export 'src/models/travel.dart';
+export 'src/sdk.dart';
