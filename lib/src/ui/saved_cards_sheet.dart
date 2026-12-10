@@ -110,8 +110,8 @@ class _SavedCardsSheetState extends State<_SavedCardsSheet> {
 /// Pays with a saved card token: runs `POST payments`, handles
 /// 3-D Secure and status polling. Port of the `SaveCardActivity` flow.
 ///
-/// For brands that require a security code, [cvc] should be provided
-/// (it will be encrypted); Maestro-like cards can pass null.
+/// For brands that require a security code, [cvc] should be provided;
+/// Maestro-like cards can pass null.
 Future<BeGatewayResponse> payWithSavedCard(
   BuildContext context, {
   required BepaidSdk sdk,
@@ -126,7 +126,7 @@ Future<BeGatewayResponse> payWithSavedCard(
       token: paymentToken,
       creditCard: CreditCard(
         token: card.token,
-        cvc: cvc == null || cvc.isEmpty ? null : sdk.encryptData(cvc),
+        cvc: cvc == null || cvc.isEmpty ? null : cvc,
       ),
       browserInfo: browserInfo,
     ),

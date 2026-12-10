@@ -313,9 +313,13 @@ class _CardFormState extends State<CardForm> {
   }
 }
 
-/// Extension: encrypts [CardFormResult] into a sendable [CreditCard].
-extension CardFormResultEncryption on CardFormResult {
-  CreditCard encrypt(BepaidSdk sdk) => sdk.encryptCard(
+/// Extension: converts [CardFormResult] into a sendable [CreditCard].
+///
+/// The gateway expects raw card data in `POST payments` (the native
+/// Android SDK sends it unencrypted too); RSA via `sdk.encryptCard()`
+/// is only needed for server-side flows that require encrypted fields.
+extension CardFormResultCard on CardFormResult {
+  CreditCard toCreditCard() => CreditCard(
         number: number,
         holder: holder,
         expMonth: expMonth,

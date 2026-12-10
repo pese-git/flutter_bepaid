@@ -83,7 +83,7 @@ void main() {
     expect(result!.number, '4111111111111111');
     expect(result!.holder, 'IVAN IVANOV');
     expect(result!.expMonth, '12');
-    expect(result!.expYear, '2030');
+    expect(result!.expYear, '30');
     expect(result!.cvc, '123');
     expect(result!.saveCard, isTrue);
   });

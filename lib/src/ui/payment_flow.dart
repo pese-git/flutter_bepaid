@@ -10,7 +10,7 @@ import 'three_ds_page.dart';
 /// Runs the full card payment flow after the checkout token is ready:
 ///
 /// 1. shows [CardForm] (in a modal bottom sheet by default);
-/// 2. encrypts card data and calls [BepaidSdk.payWithCard];
+/// 2. sends card data via [BepaidSdk.payWithCard];
 /// 3. if 3-D Secure is required, opens [ThreeDSPage] and then
 ///    polls the payment status via [BepaidSdk.checkPaymentStatus];
 /// 4. returns the final [BeGatewayResponse], or null if the user
@@ -49,7 +49,7 @@ Future<BeGatewayResponse?> runCardPaymentFlow(
   final response = await sdk.payWithCard(PaymentRequest(
     request: PaymentRequestData(
       token: paymentToken,
-      creditCard: formResult.encrypt(sdk),
+      creditCard: formResult.toCreditCard(),
       browserInfo: browserInfo,
     ),
   ));

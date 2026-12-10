@@ -97,13 +97,16 @@ abstract final class CardUtils {
     return true;
   }
 
-  /// Splits a formatted expiry into month (`01`) and full year (`2030`).
+  /// Splits a formatted expiry into month (`01`) and two-digit year
+  /// (`30`), matching `CardData.getYear()` (`yy`) in the Android SDK.
   static ({String month, String year})? parseExpiry(String expiry) {
     final match = RegExp(r'^(\d{2})/(\d{2}|\d{4})$').firstMatch(expiry);
     if (match == null) return null;
-    var year = int.parse(match.group(2)!);
-    if (year < 100) year += 2000;
-    return (month: match.group(1)!, year: year.toString());
+    final year = int.parse(match.group(2)!) % 100;
+    return (
+      month: match.group(1)!,
+      year: year.toString().padLeft(2, '0'),
+    );
   }
 
   /// Validates the cardholder name: non-empty, letters/spaces allowed.

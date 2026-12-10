@@ -108,11 +108,11 @@ void main() {
       expect(CardUtils.isValidExpiry('1/27', now: now), isFalse);
     });
 
-    test('parseExpiry expands two-digit year', () {
+    test('parseExpiry returns two-digit year like the Android SDK', () {
       final parsed = CardUtils.parseExpiry('02/30');
       expect(parsed?.month, '02');
-      expect(parsed?.year, '2030');
-      expect(CardUtils.parseExpiry('02/2030')?.year, '2030');
+      expect(parsed?.year, '30');
+      expect(CardUtils.parseExpiry('02/2030')?.year, '30');
       expect(CardUtils.parseExpiry('garbage'), isNull);
     });
   });
