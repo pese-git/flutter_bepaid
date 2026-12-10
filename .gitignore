@@ -1,1 +1,14 @@
 .reference/
+
+# Dart/Flutter
+.dart_tool/
+.packages
+build/
+pubspec.lock
+
+# IDE
+.idea/
+*.iml
+
+# macOS
+.DS_Store
