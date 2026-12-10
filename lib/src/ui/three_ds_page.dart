@@ -74,8 +74,16 @@ class _ThreeDSPageState extends State<ThreeDSPage> {
     super.initState();
     _controller = (widget.controllerFactory?.call() ?? WebViewController())
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setUserAgent(
+        'Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 '
+        '(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+      )
       ..setNavigationDelegate(NavigationDelegate(
         onPageFinished: _onPageFinished,
+        onUrlChange: (change) {
+          final url = change.url;
+          if (url != null) _checkResultUrl(url);
+        },
         onWebResourceError: (_) {
           if (mounted) setState(() => _isLoading = false);
         },
@@ -86,7 +94,12 @@ class _ThreeDSPageState extends State<ThreeDSPage> {
   void _onPageFinished(String url) {
     if (!mounted) return;
     setState(() => _isLoading = false);
-    if (!_finished && ThreeDSPage.matchesResultUrl(url, widget.resultUrl)) {
+    _checkResultUrl(url);
+  }
+
+  void _checkResultUrl(String url) {
+    if (!mounted || _finished) return;
+    if (ThreeDSPage.matchesResultUrl(url, widget.resultUrl)) {
       _finished = true;
       Navigator.of(context).pop(ThreeDSOutcome.completed);
     }

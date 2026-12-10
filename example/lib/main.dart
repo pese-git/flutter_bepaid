@@ -84,6 +84,8 @@ class _PaymentPageState extends State<PaymentPage> {
         case PaymentFinishedEvent(:final response, :final cardToken):
           _addLog('onPaymentFinished: ${response.status.value}'
               ' — ${response.message}'
+              '${response.threeDSUrl != null ? '\n  3DS url: ${response.threeDSUrl}' : ''}'
+              '${response.resultUrl != null ? '\n  result url: ${response.resultUrl}' : ''}'
               '${cardToken != null ? '; card token: $cardToken' : ''}');
       }
     });
@@ -160,7 +162,17 @@ class _PaymentPageState extends State<PaymentPage> {
           settings: CheckoutSettings(
             returnUrl: 'https://bepaid.by',
             autoReturn: 0,
+            language: Language.english,
+            customerFields: CustomerFields(
+              visible: [VisibleField.firstName, VisibleField.lastName],
+            ),
             saveCardPolicy: SaveCardPolicy(customerContract: _saveCardToggle),
+          ),
+          customer: Customer(
+            firstName: 'IVAN',
+            lastName: 'IVANOV',
+            email: 'ivan@example.com',
+            ip: '127.0.0.1',
           ),
         ),
       );

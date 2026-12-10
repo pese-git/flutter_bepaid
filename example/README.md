@@ -29,7 +29,13 @@ Requires a connected Android device/emulator or iOS simulator.
 |---|---|---|
 | 4200 0000 0000 0000 | 3DS off | success |
 | 4005 5500 0000 0019 | 3DS off | declined |
-| 4012 0010 3714 1112 | 3DS on | 3-D Secure challenge |
+| 4012 0010 3714 1112 | 3DS on | 3-D Secure challenge* |
+
+\* The 3DS demo store currently finalizes this card as
+`failed — Unable to verify` inside the gateway's own widget page
+(the SDK correctly opens the page, detects the result URL and reports
+the final status). Use your own 3DS-enabled store to test a successful
+challenge.
 
 CVC `123`, any future expiry, holder `IVAN IVANOV`.
 

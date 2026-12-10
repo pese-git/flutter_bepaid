@@ -4,6 +4,7 @@ import '../models/checkout.dart';
 import '../models/enums.dart';
 import '../models/responses.dart';
 import '../sdk.dart';
+import 'browser_info.dart';
 import 'card_form.dart';
 import 'three_ds_page.dart';
 
@@ -50,7 +51,7 @@ Future<BeGatewayResponse?> runCardPaymentFlow(
     request: PaymentRequestData(
       token: paymentToken,
       creditCard: formResult.toCreditCard(),
-      browserInfo: browserInfo,
+      browserInfo: browserInfo ?? browserInfoFromContext(context),
     ),
   ));
 

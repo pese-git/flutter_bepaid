@@ -15,6 +15,7 @@ export 'src/models/responses.dart';
 export 'src/models/travel.dart';
 export 'src/sdk.dart';
 export 'src/storage/saved_cards.dart';
+export 'src/ui/browser_info.dart';
 export 'src/ui/card_form.dart';
 export 'src/ui/card_formatters.dart';
 export 'src/ui/card_type.dart';
