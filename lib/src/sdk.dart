@@ -8,6 +8,7 @@ import 'models/checkout.dart';
 import 'models/enums.dart';
 import 'models/google_pay.dart';
 import 'models/responses.dart';
+import 'storage/saved_cards.dart';
 
 /// SDK configuration, port of `PaymentSdkBuilder`/`PaymentSdkSettings`.
 class BepaidSettings {
@@ -84,6 +85,9 @@ class BepaidSdk {
   final BepaidSettings settings;
   final BeGatewayApiClient _api;
   final CardDataEncryptor _encryptor;
+
+  /// Storage for cards saved after successful payments.
+  final SavedCardStorage savedCardStorage = SavedCardStorage();
 
   final StreamController<BepaidEvent> _events =
       StreamController<BepaidEvent>.broadcast();
@@ -228,6 +232,11 @@ class BepaidSdk {
       response,
       cardToken: response.isSuccessful ? response.cardToken : null,
     ));
+    // Persist the saved card on success, like `saveCreditCardData`.
+    final savedCard = response.savedCard;
+    if (response.isSuccessful && savedCard != null) {
+      unawaited(savedCardStorage.save(savedCard));
+    }
     _tokenData = null;
   }
 

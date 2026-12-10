@@ -1,3 +1,4 @@
+import '../storage/saved_cards.dart';
 import 'additional_fields.dart';
 import 'checkout.dart';
 import 'enums.dart';
@@ -108,6 +109,7 @@ class BeGatewayResponse {
     this.threeDSUrl,
     this.resultUrl,
     this.cardToken,
+    this.savedCard,
   });
 
   final ResponseStatus status;
@@ -125,6 +127,9 @@ class BeGatewayResponse {
   /// Token of the saved card (`response.credit_card.token`),
   /// present on success when card saving was requested.
   final String? cardToken;
+
+  /// Full saved card info (brand, last4, stamp), when returned.
+  final SavedCard? savedCard;
 
   bool get isSuccessful => status == ResponseStatus.success;
 
@@ -155,6 +160,7 @@ class BeGatewayResponse {
       cardToken: creditCard is Map<String, Object?>
           ? creditCard['token'] as String?
           : null,
+      savedCard: SavedCard.fromPaymentResponse(body),
     );
   }
 

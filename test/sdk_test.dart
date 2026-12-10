@@ -4,6 +4,7 @@ import 'package:flutter_bepaid/flutter_bepaid.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Minimal valid 1024-bit X509 RSA public key is not needed here:
 // the facade only encrypts on demand, so we use a generated-in-test key
@@ -11,6 +12,12 @@ import 'package:http/testing.dart';
 import 'test_key.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   BepaidSettings settings() => BepaidSettings(
         endpoint: 'https://checkout.example.com/api',
         publicKey: testPublicKeyBase64,
