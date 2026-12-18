@@ -184,30 +184,49 @@ class BepaidSdk {
   /// Polls the payment status until it leaves `incomplete` or the
   /// timeout expires. Port of `PaymentSdk.checkPaymentStatus`
   /// (60 s timeout, 5 s interval by default).
+  ///
+  /// Transient network errors do not abort the polling: it retries
+  /// until the deadline. If the status never resolves, returns
+  /// [ResponseStatus.timeOut]; if the last attempt failed with an
+  /// error, that error response is returned instead.
   Future<BeGatewayResponse> checkPaymentStatus({String? token}) async {
     final t = token ?? paymentToken;
     if (t == null) {
       throw StateError('No payment token. Call getPaymentToken() first.');
     }
     final deadline = DateTime.now().add(settings.statusPollTimeout);
+    BeGatewayResponse? lastError;
     while (DateTime.now().isBefore(deadline)) {
-      final data = await _guard(() => _api.getPaymentData(t));
-      final checkout = data.checkout;
-      if (checkout.status != ResponseStatus.incomplete) {
-        final response = BeGatewayResponse(
-          status: checkout.status,
-          message: checkout.message,
-          paymentToken: checkout.token,
+      try {
+        final data = await _api.getPaymentData(t);
+        final checkout = data.checkout;
+        if (checkout.status != ResponseStatus.incomplete) {
+          final response = BeGatewayResponse(
+            status: checkout.status,
+            message: checkout.message,
+            paymentToken: checkout.token,
+          );
+          _finish(response);
+          return response;
+        }
+        lastError = null;
+      } on BeGatewayApiErrorResponse catch (e) {
+        // Gateway answered with an error; keep polling in case the
+        // payment is still being processed, but remember the error.
+        lastError = e.response;
+      } on BeGatewayApiException catch (e) {
+        lastError = BeGatewayResponse(
+          status: ResponseStatus.error,
+          message: e.message,
         );
-        _finish(response);
-        return response;
       }
       await Future<void>.delayed(settings.statusPollInterval);
     }
-    final response = BeGatewayResponse(
-      status: ResponseStatus.timeOut,
-      message: 'Please check payment status',
-    );
+    final response = lastError ??
+        BeGatewayResponse(
+          status: ResponseStatus.timeOut,
+          message: 'Please check payment status',
+        );
     _finish(response);
     return response;
   }

@@ -157,6 +157,75 @@ void main() {
     sdk.dispose();
   });
 
+  test('checkPaymentStatus retries through transient network errors',
+      () async {
+    var calls = 0;
+    final client = MockClient((request) async {
+      calls++;
+      if (calls == 1) throw Exception('connection reset');
+      final status = calls < 3 ? 'incomplete' : 'successful';
+      return http.Response(
+        jsonEncode({
+          'checkout': {'token': 'tok-1', 'status': status},
+        }),
+        200,
+      );
+    });
+    final sdk = BepaidSdk(settings(), httpClient: client);
+    final events = <BepaidEvent>[];
+    final sub = sdk.events.listen(events.add);
+    sdk.setCheckoutToken('tok-1');
+
+    final response = await sdk.checkPaymentStatus();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(calls, 3);
+    expect(response.status, ResponseStatus.success);
+    // No premature error event from the failed first attempt.
+    final event = events.whereType<PaymentFinishedEvent>().single;
+    expect(event.response.status, ResponseStatus.success);
+    await sub.cancel();
+    sdk.dispose();
+  });
+
+  test('checkPaymentStatus returns error after persistent network failures',
+      () async {
+    final client =
+        MockClient((request) async => throw Exception('no network'));
+    final sdk = BepaidSdk(settings(), httpClient: client);
+    final events = <BepaidEvent>[];
+    final sub = sdk.events.listen(events.add);
+    sdk.setCheckoutToken('tok-1');
+
+    final response = await sdk.checkPaymentStatus();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(response.status, ResponseStatus.error);
+    expect(response.message, contains('no network'));
+    // Exactly one finished event, emitted at the end of polling.
+    expect(events.whereType<PaymentFinishedEvent>().single.response.status,
+        ResponseStatus.error);
+    await sub.cancel();
+    sdk.dispose();
+  });
+
+  test('checkPaymentStatus keeps last gateway error on timeout', () async {
+    final client = MockClient((request) async => http.Response(
+          jsonEncode({
+            'response': {'status': 'error', 'message': 'gateway exploded'},
+          }),
+          500,
+        ));
+    final sdk = BepaidSdk(settings(), httpClient: client);
+    sdk.setCheckoutToken('tok-1');
+
+    final response = await sdk.checkPaymentStatus();
+
+    expect(response.status, ResponseStatus.error);
+    expect(response.message, 'gateway exploded');
+    sdk.dispose();
+  });
+
   test('gateway error emits PaymentFinishedEvent and rethrows', () async {
     final client = MockClient((request) async => http.Response(
           jsonEncode({

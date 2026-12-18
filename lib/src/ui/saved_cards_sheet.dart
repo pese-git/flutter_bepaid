@@ -5,6 +5,8 @@ import '../models/enums.dart';
 import '../models/responses.dart';
 import '../sdk.dart';
 import '../storage/saved_cards.dart';
+import 'browser_info.dart';
+import 'payment_flow.dart';
 import 'three_ds_page.dart';
 
 /// Localizable labels of the saved cards sheet.
@@ -112,6 +114,10 @@ class _SavedCardsSheetState extends State<_SavedCardsSheet> {
 ///
 /// For brands that require a security code, [cvc] should be provided;
 /// Maestro-like cards can pass null.
+///
+/// When [browserInfo] is omitted, it is built from [context] via
+/// [browserInfoFromContext] (required by the gateway for 3-D Secure),
+/// like in [runCardPaymentFlow].
 Future<BeGatewayResponse> payWithSavedCard(
   BuildContext context, {
   required BepaidSdk sdk,
@@ -128,7 +134,8 @@ Future<BeGatewayResponse> payWithSavedCard(
         token: card.token,
         cvc: cvc == null || cvc.isEmpty ? null : cvc,
       ),
-      browserInfo: browserInfo,
+      browserInfo: browserInfo ??
+          (context.mounted ? browserInfoFromContext(context) : null),
     ),
   ));
 
